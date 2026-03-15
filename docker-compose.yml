@@ -1,0 +1,90 @@
+# =============================================================================
+# Aras Innovator - Docker Compose
+# =============================================================================
+# PREREQUISITES:
+#   1. Copy .env.example -> .env and fill in values
+#   2. Download InnovatorSetup.msi -> aras/setup/ (from aras.com)
+#   3. Set your license in aras/config/InnovatorServerConfig.xml
+#   4. Switch Docker Desktop to Windows Containers mode
+#
+# USAGE:
+#   docker-compose up -d --build
+#   Access: http://localhost/Innovator
+#   Login:  admin / innovator
+# =============================================================================
+
+version: "3.9"
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # SQL Server 2022 (Linux container - smaller, faster)
+  # NOTE: Must be on a SEPARATE docker-compose if using Windows containers for Aras.
+  #       See README.md for switching strategy.
+  # ---------------------------------------------------------------------------
+  sqlserver:
+    build:
+      context: ./sql
+      dockerfile: Dockerfile
+    container_name: aras-sqlserver
+    image: aras-sqlserver:latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SQL_SA_PASSWORD}"
+      MSSQL_PID: Developer
+    ports:
+      - "${SQL_PORT:-1433}:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+      - ./sql/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U SA -P "${SQL_SA_PASSWORD}" -Q "SELECT 1" -C
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - aras-net
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Aras Innovator Web Application (Windows container)
+  # Requires: Docker Desktop in Windows Containers mode
+  # ---------------------------------------------------------------------------
+  aras:
+    build:
+      context: ./aras
+      dockerfile: Dockerfile
+      args:
+        SQL_SERVER_HOST: sqlserver
+        SQL_DB_NAME: "${ARAS_DB_NAME:-InnovatorSolution}"
+        ARAS_VERSION: "${ARAS_VERSION:-2023}"
+    container_name: aras-innovator
+    image: aras-innovator:latest
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    ports:
+      - "${ARAS_PORT:-80}:80"
+    volumes:
+      - aras-vault:/C/Innovator/Vault
+      - aras-logs:/C/Innovator/Logs
+    networks:
+      aras-net:
+        mac_address: "${ARAS_MAC_ADDRESS}"
+    environment:
+      SQL_SERVER_HOST: sqlserver
+      SQL_DB_NAME: "${ARAS_DB_NAME:-InnovatorSolution}"
+    restart: unless-stopped
+
+volumes:
+  sql-data:
+    driver: local
+  aras-vault:
+    driver: local
+  aras-logs:
+    driver: local
+
+networks:
+  aras-net:
+    driver: nat

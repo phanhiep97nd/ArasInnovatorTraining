@@ -1,0 +1,42 @@
+# =============================================================================
+# Aras Innovator - .gitignore
+# =============================================================================
+
+# Environment secrets - NEVER commit these
+.env
+*.env.local
+
+# Aras Innovator installer - proprietary, download from aras.com
+aras/setup/*.msi
+aras/setup/*.exe
+aras/setup/InnovatorSetup.msi
+
+# License file - contains your private license key
+aras/config/InnovatorServerConfig.xml
+
+# Docker volumes / build artifacts
+*.log
+*.bak
+
+# Database backup files
+sql/backup/*.bak
+sql/backup/*.sql.gz
+
+# Windows artifacts
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+.vscode/settings.json
+
+# Node modules (if any tooling is added)
+node_modules/
+
+# Temporary files
+*.tmp
+*.temp
+~*

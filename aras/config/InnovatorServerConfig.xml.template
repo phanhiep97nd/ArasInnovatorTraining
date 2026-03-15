@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  =============================================================================
+  Aras Innovator Server Configuration Template
+  =============================================================================
+  IMPORTANT:
+    1. Copy this file to: aras/config/InnovatorServerConfig.xml
+    2. Fill in YOUR license key and MAC address from aras.com
+    3. The MAC_ADDRESS here must match ARAS_MAC_ADDRESS in your .env file
+    4. DO NOT commit InnovatorServerConfig.xml (it's in .gitignore)
+  =============================================================================
+-->
+<InnovatorServerConfig>
+
+  <!--
+    LICENSE SECTION
+    Get your license from: https://www.aras.com/community
+    Register for a free Community Edition to get a license key.
+  -->
+  <Innovator>
+    <license>
+      <!--
+        Replace the values below with your actual license information.
+        The MAC address must match the container's network MAC address
+        configured in docker-compose.yml (ARAS_MAC_ADDRESS env var).
+      -->
+      <id>YOUR_LICENSE_ID_HERE</id>
+      <lickey>YOUR_LICENSE_KEY_HERE</lickey>
+    </license>
+
+    <!-- Database connections - updated by installer, verify these match your setup -->
+    <Databases>
+      <Database id="1">
+        <id>1</id>
+        <DBName>InnovatorSolution</DBName>
+        <DBServer>sqlserver</DBServer>
+        <DBType>MSSQL</DBType>
+        <LoginName>innovator</LoginName>
+        <Password>innovator</Password>
+      </Database>
+    </Databases>
+
+    <!-- Vault configuration -->
+    <Vaults>
+      <Vault id="Default">
+        <id>Default</id>
+        <VaultURL>http://localhost/Innovator/vault</VaultURL>
+        <VaultServerURL>http://localhost/Innovator/vault</VaultServerURL>
+      </Vault>
+    </Vaults>
+
+  </Innovator>
+
+</InnovatorServerConfig>
